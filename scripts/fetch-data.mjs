@@ -26,3 +26,22 @@ async function one([s, r, i]) {
 for (let k = 0; k < jobs.length; k += 6) await Promise.all(jobs.slice(k, k + 6).map(one));
 fs.writeFileSync('site/data/updated.json', JSON.stringify({ at: Date.now(), ok, fail }));
 console.log('ok', ok, 'fail', fail);
+
+// ---------- نسخة احتياطية كاملة من كل الأسعار (للدول التي تحجب بعض المصادر) ----------
+// نشغّل محرك الأسعار نفسه المستخدم في البرنامج، فتطابق البيانات ما تتوقعه كل النسخ
+try {
+  globalThis.window = globalThis.window || {};
+  new Function(fs.readFileSync('scripts/engine.js', 'utf8'))();
+  const stocksList = SYMS.filter(s => !/=F$|^BTC-USD$|\.AE$/.test(s));
+  const snap = await globalThis.window.api.fetchAll({ stocks: stocksList, crypto: ['BTC','ETH','SOL','XRP','BNB','DOGE','ADA','TON','TRX','AVAX','DOT','LINK','LTC','MATIC','SHIB'] });
+  for (const k of Object.keys(snap)) if (Array.isArray(snap[k])) snap[k] = snap[k].filter(x => !x.snap); else if (snap[k] && snap[k].snap) snap[k] = { error: 'stale' };
+  delete snap.snapUsed; delete snap.snapAt;
+  fs.writeFileSync('site/data/snap.json', JSON.stringify(snap));
+  console.log('snapshot', Object.entries(snap).map(([k, v]) => k + ':' + (v && v.error ? 'ERR ' + v.error : 'ok')).join(' '));
+} catch (e) { console.log('snapshot failed', e.message); }
+// نسخة من سعر الليرة على الموقع نفسه (مصدر ثانٍ إذا تعذّر raw.githubusercontent.com)
+try {
+  const r = await fetch('https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/syp.json?t=' + Date.now());
+  if (r.ok) fs.writeFileSync('site/data/syp.json', await r.text());
+} catch (_) {}
+process.exit(0);
