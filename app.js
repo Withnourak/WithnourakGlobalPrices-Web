@@ -690,12 +690,18 @@ async function refresh() {
     if (data && Array.isArray(data.crypto) && Array.isArray(fresh.crypto)) fresh.crypto.forEach(c => { const o = data.crypto.find(x => x.symbol === c.symbol); if (o && o._live && Date.now() - o._live < 10000) Object.assign(c, { price: o.price, changePct: o.changePct, high: o.high, low: o.low, _live: o._live }); });
     ['gold', 'silver'].forEach(k => { const m = fresh[k]; if (ok(m) && m.changePct != null) m.prevClose = m.price / (1 + m.changePct / 100); });
     data = fresh; store.set('lastData2', data);
-    $('liveDot').className = 'ok'; $('liveText').innerHTML = 'مباشر · <span class="num">' + fShort.format(new Date(data.at)) + '</span>';
+    $('liveDot').className = 'ok'; liveLabel(false);
     renderAll(); if (first) loadCharts(); else if (st.ranges[st.page === 'stocks' ? 'stock' : st.page] === '1D') loadCharts();
   } catch (e) {
     $('liveDot').className = 'err'; $('liveText').textContent = data ? 'غير متصل — آخر أسعار محفوظة' : 'لا يوجد اتصال بالإنترنت';
     renderAll();
   }
+}
+// حالة الاتصال: لحظي، أو احتياطي (حين تُحجب بعض المصادر وتؤخذ قيمها من نسخة GitHub)
+function liveLabel(tick) {
+  const el = $('liveText'); if (!el || !data) return;
+  if (data.snapUsed && data.snapUsed.length) el.innerHTML = '<b class="zap">☁</b> احتياطي · <span class="num">' + fShort.format(new Date(data.snapAt)) + '</span>';
+  else el.innerHTML = '<b class="zap">⚡</b> لحظي · <span class="num">' + (tick ? fTime : fShort).format(new Date(tick ? Date.now() : data.at)) + '</span>';
 }
 function schedule() { clearInterval(timer); timer = setInterval(refresh, cfg.interval * 1000); }
 
@@ -710,7 +716,8 @@ function renderLive() {
     renderHome(true);
     if (st.page === 'gold') renderGold();
     if (st.page === 'crypto') renderCrypto();
-    $('liveText').innerHTML = '<b class="zap">⚡</b> لحظي · <span class="num">' + fTime.format(new Date()) + '</span>';
+    // إذا تعذّر الوصول لبعض المصادر نوضح أن قيمها من النسخة الاحتياطية وآخر وقت تحديث لها
+    liveLabel(true);
   }), wait);
 }
 // 1) الذهب والفضة: السعر الفوري كل 3 ثوانٍ

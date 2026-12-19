@@ -213,21 +213,50 @@ async function stocks(symbols) {
 // سعر الليرة السورية: يجلبه GitHub من sp-today.com ثلاث مرات يومياً (ضمن حد الخطة المجانية)
 // وتقرؤه كل النسخ من ملف مشترك، فلا يستهلك أي جهاز من حصة المفتاح
 async function sypRate() {
-  const r = await fetch('https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/syp.json?t=' + Math.floor(Date.now() / 600000));
-  if (!r.ok) throw new Error('syp ' + r.status);
-  const j = await r.json();
+  let j = null;
+  for (const u of ['https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/syp.json', 'https://withnourak.github.io/WithnourakGlobalPrices-Web/data/syp.json']) {
+    try { j = await getJSON(u + '?t=' + Math.floor(Date.now() / 600000), 8000); if (j && j.buy > 0) break; } catch (_) {}
+  }
   if (!(j && j.buy > 0)) throw new Error('syp: no rate');
   return { buy: +j.buy, sell: +(j.sell || j.buy), changePct: +(j.changePct || 0), updated: j.updated || '', source: j.source || 'sp-today.com' };
 }
 
+// كل مصدر له مهلة: مصدر محجوب أو بطيء (كما يحدث في بعض الدول) لا يوقف بقية الأسعار
+const SNAP_URLS = ['https://withnourak.github.io/WithnourakGlobalPrices-Web/data/snap.json', 'https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/snap.json'];
+const timed = (p, ms, name) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(name + ' timeout')), ms))]);
+let snapCache = null, snapAt = 0;
+async function snapshot() {
+  if (snapCache && Date.now() - snapAt < 120000) return snapCache;
+  for (const u of SNAP_URLS) {
+    try { const j = await getJSON(u + '?t=' + Math.floor(Date.now() / 60000), 8000); if (j && j.at) { snapCache = j; snapAt = Date.now(); return j; } } catch (_) {}
+  }
+  throw new Error('snapshot unavailable');
+}
 HANDLERS['fetch-all'] = async (_e, opts) => {
   const symbols = (opts && opts.stocks) || [];
   const cl = (opts && opts.crypto) || ['BTC', 'ETH'];
-  const [gold, silver, cr, rates, stk, cu, uae, sy] = await Promise.allSettled([
+  const keys = ['gold', 'silver', 'crypto', 'fx', 'stocks', 'copper', 'uae', 'syp'];
+  const res = await Promise.allSettled([
     metal('XAU', 'GC=F'), metal('XAG', 'SI=F'), cryptos(cl), fx(), stocks(symbols), copper(), uaeStocks(), sypRate()
-  ]);
-  const pick = r => r.status === 'fulfilled' ? r.value : { error: String(r.reason && r.reason.message || r.reason) };
-  return { gold: pick(gold), silver: pick(silver), crypto: pick(cr), fx: pick(rates), stocks: pick(stk), copper: pick(cu), uae: pick(uae), syp: pick(sy), at: Date.now() };
+  ].map((p, i) => timed(p, 12000, keys[i])));
+  const out = { at: Date.now() };
+  keys.forEach((k, i) => { out[k] = res[i].status === 'fulfilled' ? res[i].value : { error: String(res[i].reason && res[i].reason.message || res[i].reason) }; });
+  // أي مصدر تعذّر الوصول إليه: نأخذ قيمته من النسخة الاحتياطية المنشورة على GitHub
+  const failed = keys.filter(k => out[k] && out[k].error);
+  if (failed.length) {
+    try {
+      const sn = await snapshot();
+      for (const k of failed) {
+        let v = sn[k];
+        if (!v || v.error) continue;
+        if (k === 'stocks' && Array.isArray(v) && symbols.length) { const m = v.filter(q => symbols.includes(q.symbol)); if (m.length) v = m; }
+        if (k === 'crypto' && Array.isArray(v) && cl.length) { const m = v.filter(q => cl.includes(q.symbol)); if (m.length) v = m; }
+        out[k] = Array.isArray(v) ? v.map(x => Object.assign({}, x, { snap: sn.at })) : Object.assign({}, v, { snap: sn.at });
+      }
+      out.snapUsed = failed; out.snapAt = sn.at;
+    } catch (_) {}
+  }
+  return out;
 };
 
 // تحديث سريع للذهب والفضة (السعر الفوري فقط) لاستخدامه كل بضع ثوانٍ
