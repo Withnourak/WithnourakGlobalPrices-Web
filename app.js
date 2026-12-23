@@ -901,5 +901,26 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('#updBtn'); if (!b) return;
   if (b.dataset.act === 'install') installUpdate(); else checkUpdate(false);
 });
-setTimeout(() => checkUpdate(true), 8000);
+// عند فتح البرنامج: إن وُجدت نسخة أحدث تظهر نافذة تذكير بالتحديث (مرة في كل تشغيل)
+function updatePrompt() {
+  if (!updInfo || document.getElementById('updPop')) return;
+  curVersion().then(cur => {
+    if (verCmp(updInfo.version, cur) <= 0) return;
+    const d = document.createElement('div'); d.id = 'updPop';
+    d.innerHTML = `<div class="up-card" role="dialog" aria-modal="true">
+      <div class="up-ic">⬆</div>
+      <h3>تتوفر نسخة جديدة من البرنامج</h3>
+      <p class="up-v">نسختك الحالية <b class="num">${cur}</b> — النسخة الجديدة <b class="num">${updInfo.version}</b></p>
+      ${updInfo.notes ? `<p class="up-n">${updInfo.notes}</p>` : ''}
+      <div class="up-b"><button class="up-go">تحديث الآن</button><button class="up-later">لاحقاً</button></div>
+    </div>`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    const close = () => { d.classList.remove('on'); setTimeout(() => d.remove(), 250); };
+    d.querySelector('.up-later').onclick = close;
+    d.addEventListener('click', e => { if (e.target === d) close(); });
+    d.querySelector('.up-go').onclick = () => { close(); $('btnSettings') && $('btnSettings').click(); setTimeout(installUpdate, 300); };
+  });
+}
+setTimeout(() => checkUpdate(true).then(updatePrompt), 6000);
 $('btnSettings')?.addEventListener('click', () => { curVersion().then(v => { if ($('updCur')) $('updCur').textContent = v; }); });
