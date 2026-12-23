@@ -1,47 +1,47 @@
 {
- "version": "3.5.0",
- "notes": "يعمل في كل الدول ومنها سوريا: كل مصدر له مهلة، وأي مصدر محجوب تؤخذ أسعاره من نسخة احتياطية على GitHub",
+ "version": "3.5.1",
+ "notes": "رسالة تذكير بالتحديث عند فتح البرنامج كلما توفرت نسخة جديدة",
  "files": {
   "win-x64": {
-   "name": "WithnourakGlobalPrices-Setup-3.5.0-Windows-x64.exe",
-   "size": 94308614,
+   "name": "WithnourakGlobalPrices-Setup-3.5.1-Windows-x64.exe",
+   "size": 94338063,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-Setup-3.5.0-Windows-x64.exe"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-Setup-3.5.1-Windows-x64.exe"
    ]
   },
   "win-ia32": {
-   "name": "WithnourakGlobalPrices-Setup-3.5.0-Windows-x86-32bit.exe",
-   "size": 88075761,
+   "name": "WithnourakGlobalPrices-Setup-3.5.1-Windows-x86-32bit.exe",
+   "size": 88082770,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-Setup-3.5.0-Windows-x86-32bit.exe"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-Setup-3.5.1-Windows-x86-32bit.exe"
    ]
   },
   "mac-arm64": {
-   "name": "WGP-3.5.0-mac-arm64.tar.xz",
-   "size": 81803860,
+   "name": "WGP-3.5.1-mac-arm64.tar.xz",
+   "size": 85160460,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WGP-3.5.0-mac-arm64.tar.xz"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WGP-3.5.1-mac-arm64.tar.xz"
    ]
   },
   "mac-x64": {
-   "name": "WGP-3.5.0-mac-x64.tar.xz",
-   "size": 92736212,
+   "name": "WGP-3.5.1-mac-x64.tar.xz",
+   "size": 92727424,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WGP-3.5.0-mac-x64.tar.xz"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WGP-3.5.1-mac-x64.tar.xz"
    ]
   },
   "android": {
-   "name": "WithnourakGlobalPrices-3.5.0-Android.apk",
-   "size": 4943375,
+   "name": "WithnourakGlobalPrices-3.5.1-Android.apk",
+   "size": 4944432,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-3.5.0-Android.apk"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-3.5.1-Android.apk"
    ]
   },
   "ios": {
-   "name": "WithnourakGlobalPrices-3.5.0-iPhone.ipa",
-   "size": 2348107,
+   "name": "WithnourakGlobalPrices-3.5.1-iPhone.ipa",
+   "size": 2348935,
    "parts": [
-    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-3.5.0-iPhone.ipa"
+    "https://raw.githubusercontent.com/Withnourak/WithnourakGlobalPrices-Web/downloads/WithnourakGlobalPrices-3.5.1-iPhone.ipa"
    ]
   }
  }
