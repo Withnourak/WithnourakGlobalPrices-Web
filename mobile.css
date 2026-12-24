@@ -181,5 +181,8 @@ body[data-cur=SYP] .st-foot b,body[data-cur=SYP] .st-foot.kilo b{font-size:14px!
 .status .pill:has(#mktNY){display:none!important}
 .topbar h1{white-space:normal!important;line-height:1.25}
 .status{gap:5px!important}.status .pill{font-size:11px!important;padding:5px 9px!important;gap:5px}
+/* v3.5.2: نافذة الإعدادات قابلة للتمرير حتى آخرها (زر التحديث وزر الحفظ) */
+.modal .sheet.glass{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:26px}
+.modal.open{align-items:center;padding:14px 0}
 
 }

@@ -860,3 +860,6 @@ input,textarea{user-select:text;-webkit-user-select:text}
 #updPop .up-b button{flex:1;padding:12px;border-radius:13px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;border:0}
 #updPop .up-go{color:#1d1405;background:linear-gradient(135deg,var(--g1),var(--g2) 45%,var(--g3))}
 #updPop .up-later{color:#f2c75c;background:transparent;border:1px solid rgba(242,199,92,.4)!important}
+@media (min-width:900px){#updPop .up-card{width:600px;padding:36px 34px 28px}#updPop .up-ic{width:76px;height:76px;font-size:36px}#updPop h3{font-size:30px}#updPop .up-v{font-size:19px}#updPop .up-n{font-size:17px}#updPop .up-b button{font-size:20px;padding:15px}}
+/* نافذة الإعدادات: تتمرّر داخلياً إذا كانت النافذة أقصر من محتواها */
+.modal .sheet{max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain}
