@@ -1,7 +1,7 @@
 {
-  "buy": 142,
-  "sell": 142.75,
-  "changePct": 0.18,
-  "updated": "2027-01-02T12:51:02+03:00",
+  "buy": 142.5,
+  "sell": 143.25,
+  "changePct": 0.53,
+  "updated": "2027-01-02T16:26:03+03:00",
   "source": "sp-today.com"
 }
